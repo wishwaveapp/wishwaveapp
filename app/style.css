@@ -194,3 +194,29 @@ img, video { display: block; max-width: 100%; image-rendering: auto; }
   .cats { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Top tabs: All | Categories ---------- */
+.chips { justify-content: center; }
+.chip.tab { flex: 1; max-width: 210px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-family: "Chewy"; font-weight: 400; font-size: 20px; letter-spacing: .5px; padding: 8px 14px; }
+.tab-ic { display: inline-block; width: 20px; height: 18px; background: center / contain no-repeat; image-rendering: pixelated; flex: none; }
+
+/* ---------- Lucky shuffle ---------- */
+.shuffle { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center;
+  background: rgba(255, 255, 255, .85); padding: 16px; margin: 4px 0 6px;
+  border: 8px solid transparent; border-image: var(--g-lilac) 12 round; box-shadow: 4px 5px 0 rgba(91, 42, 158, .3); }
+.shuffle-pick { padding: 12px 6px 0 12px; }
+.shuffle-pick .tile { margin: 0; }
+.shuffle-pick .tile img, .shuffle-pick .tile video { aspect-ratio: 4 / 5; object-fit: cover; }
+.shuffle-pick.spin { animation: shuffle-spin .55s ease-out; }
+@keyframes shuffle-spin { 0% { transform: rotate(-8deg) scale(.85); opacity: .3; } 60% { transform: rotate(4deg) scale(1.04); } 100% { transform: none; } }
+.shuffle-side { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.shuffle-text { margin: 0; font-size: 15px; line-height: 1.35; color: var(--plum); }
+.shuffle-btn { flex: none; width: 100%; max-width: 180px; }
+
+/* ---------- Back link + see more ---------- */
+.back { display: inline-block; margin: 10px 2px 0; padding: 5px 12px; border-radius: 999px; background: #fff;
+  border: 2px solid var(--pink); color: var(--pink); font-size: 14px; box-shadow: 0 3px 0 var(--pink-dark); }
+.see-more { display: block; width: max-content; max-width: 100%; margin: 4px auto 10px; padding: 10px 22px; border-radius: 999px;
+  background: var(--g-pink) 0 0 / 48px; image-rendering: pixelated; color: #fff; text-shadow: var(--outline-pink);
+  font-family: "Chewy"; font-size: 19px; letter-spacing: .5px; border: 3px solid #fff; box-shadow: 0 4px 0 var(--pink-dark); }

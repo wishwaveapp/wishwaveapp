@@ -70,28 +70,30 @@
     if (s.tagline) $("#tagline").textContent = s.tagline;
     ALL = [];
     DATA.categories.forEach((c) => c.items.forEach((it) => { it.cat = c.slug; it.catName = c.name; ALL.push(it); BY_ID.set(it.id, it); }));
+    NEW_IDS = new Set(newest(6).map((it) => it.id));
     renderChips();
     route();
   }
 
-  /* ---------------- Chips ---------------- */
+  /* ---------------- Top tabs: All | Categories ---------------- */
   function renderChips() {
-    chipsEl.innerHTML = `<a class="chip" href="#/" data-slug="">♥ All</a>` +
-      DATA.categories.map((c) => `<a class="chip" href="#/c/${c.slug}" data-slug="${c.slug}">${esc(c.name)}</a>`).join("");
+    chipsEl.innerHTML =
+      `<a class="chip tab" href="#/" data-top="all"><i class="tab-ic" style="background-image:url(img/heart.png)"></i>All</a>` +
+      `<a class="chip tab" href="#/cats" data-top="cats"><i class="tab-ic" style="background-image:url(img/star.png)"></i>Categories</a>`;
   }
-  function markChip(slug) {
-    chipsEl.querySelectorAll(".chip").forEach((ch) => {
-      const on = ch.dataset.slug === slug;
-      ch.classList.toggle("on", on);
-      if (on) ch.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    });
+  function markChip(which) {
+    chipsEl.querySelectorAll(".chip").forEach((ch) => ch.classList.toggle("on", ch.dataset.top === which));
   }
   function markTab(tab) {
     document.querySelectorAll(".bottom a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   }
 
-  /* ---------------- Tiles ---------------- */
-  function tileHTML(item, i) {
+  /* ---------------- Tiles ----------------
+     Each page can hold several lists (shuffle, fresh, all...).
+     A tile remembers which list it belongs to (key) and its place in it (i). */
+  let lists = {};
+  let NEW_IDS = new Set();
+  function tileHTML(item, i, key) {
     const saved = isSaved(item.id) ? `<span class="heart" title="Saved"></span>` : "";
     const ratio = item.w && item.h ? ` width="${item.w}" height="${item.h}"` : "";
     let media;
@@ -100,28 +102,28 @@
     } else {
       media = `<img loading="lazy" decoding="async" alt="${esc(item.catName || "")} wish" src="${esc(item.thumb || item.src)}"${ratio} onload="this.classList.add('ok')" onerror="this.classList.add('ok')">`;
     }
-    const badge = item.type === "video" ? `<span class="badge vid">▶ VIDEO</span>` : (item.isNew ? `<span class="badge">NEW</span>` : "");
-    return `<button class="tile frame ${FRAMES[i % FRAMES.length]}" data-i="${i}" aria-label="Open wish">${media}${badge}${saved}<i class="corner tl"></i></button>`;
+    const badge = item.type === "video" ? `<span class="badge vid">▶ VIDEO</span>` : (NEW_IDS.has(item.id) ? `<span class="badge">NEW</span>` : "");
+    return `<button class="tile frame ${FRAMES[i % FRAMES.length]}" data-k="${key}" data-i="${i}" aria-label="Open wish">${media}${badge}${saved}<i class="corner tl"></i></button>`;
   }
-  function wall(list) {
-    currentList = list;
-    return `<div class="wall">${list.map(tileHTML).join("")}</div>`;
+  function tiles(list, key) {
+    lists[key] = list;
+    return list.map((it, i) => tileHTML(it, i, key)).join("");
+  }
+  function wall(list, key = "a") {
+    return `<div class="wall">${tiles(list, key)}</div>`;
   }
   function newest(n) {
     return ALL.slice().sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, n);
   }
-
-  /* ---------------- Pages ---------------- */
-  function pageHome() {
-    markChip(""); markTab("home");
-    if (!DATA.categories.length) {
-      view.innerHTML = `<div class="empty"><div class="big">📼</div><b>No wishes yet</b>Add folders of pictures inside the "wishes" folder and they will show up here.</div>`;
-      return;
-    }
-    const fresh = newest(12);
-    fresh.forEach((it, i) => (it.isNew = i < 6));
-    currentList = fresh;
-    const cats = DATA.categories.map((c, ci) => {
+  function randomPick(notId) {
+    if (!ALL.length) return null;
+    if (ALL.length === 1) return ALL[0];
+    let p;
+    do { p = ALL[Math.floor(Math.random() * ALL.length)]; } while (p.id === notId);
+    return p;
+  }
+  function catCards() {
+    return DATA.categories.map((c, ci) => {
       const cv = c.cover || c.items[0];
       const media = cv
         ? (cv.type === "video" && !cv.thumb
@@ -130,66 +132,111 @@
         : "";
       return `<a class="cat frame ${FRAMES[ci % FRAMES.length]}" href="#/c/${c.slug}"><span class="pic">${media}</span><span class="label"><b>${esc(c.name)}</b><small>♥ ${c.items.length} designs</small></span><i class="corner tl"></i><i class="corner br"></i></a>`;
     }).join("");
+  }
+  const EMPTY = `<div class="empty"><div class="big">📼</div><b>No wishes yet</b>Add folders of pictures inside the "wishes" folder and they will show up here.</div>`;
+
+  /* ---------------- Pages ---------------- */
+  const HOME_ALL_PREVIEW = 12; // how many designs "All designs" shows before "See all"
+  function pageHome() {
+    markChip("all"); markTab("home"); lists = {};
+    if (!ALL.length) { view.innerHTML = EMPTY; return; }
+    const pick = randomPick();
+    const all = newest(ALL.length);
     view.innerHTML = `
+      <h2 class="section-title"><span><i class="ic" style="background-image:url(img/moon.png)"></i>Lucky shuffle</span></h2>
+      <div class="shuffle">
+        <div class="shuffle-pick" id="shufPick">${tiles([pick], "s")}</div>
+        <div class="shuffle-side">
+          <p class="shuffle-text">Can't decide? Let the stars pick a wish for you!</p>
+          <button class="vbtn primary shuffle-btn" id="shufBtn"><i class="tab-ic" style="background-image:url(img/star.png)"></i>Shuffle</button>
+        </div>
+      </div>
       <h2 class="section-title"><span><i class="ic" style="background-image:url(img/star.png)"></i>Fresh drops</span><a href="#/new">See all ›</a></h2>
-      <div class="row">${fresh.map(tileHTML).join("")}</div>
-      <h2 class="section-title"><span><i class="ic" style="background-image:url(img/heart.png)"></i>Categories</span></h2>
-      <div class="cats">${cats}</div>`;
+      <div class="row">${tiles(newest(10), "f")}</div>
+      <h2 class="section-title"><span><i class="ic" style="background-image:url(img/heart.png)"></i>All designs</span><a href="#/all">See all ›</a></h2>
+      ${wall(all.slice(0, HOME_ALL_PREVIEW), "a")}
+      ${all.length > HOME_ALL_PREVIEW ? `<a class="see-more" href="#/all">See all ${all.length} designs ›</a>` : ""}`;
+  }
+
+  function pageAll() {
+    markChip("all"); markTab("home"); lists = {};
+    if (!ALL.length) { view.innerHTML = EMPTY; return; }
+    view.innerHTML = `<a class="back" href="#/">‹ Back</a><h1 class="page-title">All designs</h1><p class="page-sub">${ALL.length} designs · newest first</p>` + wall(newest(ALL.length));
+  }
+
+  function pageCats() {
+    markChip("cats"); markTab("home"); lists = {};
+    if (!DATA.categories.length) { view.innerHTML = EMPTY; return; }
+    view.innerHTML = `<h1 class="page-title">Categories</h1><p class="page-sub">Pick a category to see all its designs</p><div class="cats">${catCards()}</div>`;
   }
 
   function pageCategory(slug) {
     const c = DATA.categories.find((x) => x.slug === slug);
-    markChip(slug); markTab("home");
+    markChip("cats"); markTab("home"); lists = {};
     if (!c) { view.innerHTML = `<div class="empty"><div class="big">🕹️</div><b>Not found</b>This category moved or was removed.</div>`; return; }
-    view.innerHTML = `<h1 class="page-title">${esc(c.name)}</h1><p class="page-sub">${c.items.length} designs · tap to download or share</p>` +
+    view.innerHTML = `<a class="back" href="#/cats">‹ All categories</a><h1 class="page-title">${esc(c.name)}</h1><p class="page-sub">${c.items.length} designs · tap to download or share</p>` +
       (c.items.length ? wall(c.items) : `<div class="empty"><b>Coming soon</b>New designs are on the way.</div>`);
   }
 
   function pageNew() {
-    markChip(null); markTab("new");
-    const list = newest(60);
-    view.innerHTML = `<h1 class="page-title">Fresh drops</h1><p class="page-sub">The newest designs, hot off the press</p>` + wall(list);
+    markChip(null); markTab("new"); lists = {};
+    view.innerHTML = `<h1 class="page-title">Fresh drops</h1><p class="page-sub">The newest designs, hot off the press</p>` + wall(newest(60));
   }
 
   function pageSaved() {
-    markChip(null); markTab("saved");
+    markChip(null); markTab("saved"); lists = {};
     const list = getSaved().map((id) => BY_ID.get(id)).filter(Boolean);
     view.innerHTML = `<h1 class="page-title">Saved</h1><p class="page-sub">Your favourite wishes, all in one place</p>` +
       (list.length ? wall(list) : `<div class="empty"><div class="big">♡</div><b>Nothing saved yet</b>Tap ♡ Save on any design to keep it here.</div>`);
   }
 
   /* ---------------- Router ----------------
-     #/                home
-     #/c/<slug>        category
-     #/new             newest
-     #/saved           saved
-     ...then "/v/<n>"  opens the viewer on item n of that page   */
+     #/              All (shuffle, fresh drops, all designs)
+     #/all           every design
+     #/cats          category list
+     #/c/<slug>      one category
+     #/new           newest
+     #/saved         saved
+     ...then "/v/<list><n>"  opens the viewer, e.g. #/v/f3   */
+  let viewerKey = "a";
   function parse() {
     const h = location.hash.replace(/^#\/?/, "");
-    const m = h.match(/^(.*?)(?:\/?v\/(\d+))?$/);
-    return { base: m[1] || "", v: m[2] != null ? Number(m[2]) : null };
+    const m = h.match(/^(.*?)(?:\/?v\/([a-z])(\d+))?$/);
+    return { base: m[1] || "", key: m[2] || "a", v: m[3] != null ? Number(m[3]) : null };
   }
   function route() {
-    const { base, v } = parse();
+    const { base, key, v } = parse();
     if (base !== currentBase) {
       currentBase = base;
       const parts = base.split("/");
       if (parts[0] === "c") pageCategory(decodeURIComponent(parts[1] || ""));
+      else if (parts[0] === "cats") pageCats();
+      else if (parts[0] === "all") pageAll();
       else if (parts[0] === "new") pageNew();
       else if (parts[0] === "saved") pageSaved();
       else pageHome();
       if (v == null) window.scrollTo(0, 0);
     }
-    if (v != null && currentList[v]) openViewer(v); else closeViewer();
+    const list = lists[key];
+    if (v != null && list && list[v]) { viewerKey = key; currentList = list; openViewer(v); } else closeViewer();
   }
   window.addEventListener("hashchange", route);
+  function viewerHash(key, n) { return (currentBase ? "#/" + currentBase + "/v/" : "#/v/") + key + n; }
 
-  // Tap a tile -> open viewer
+  // Tap a tile -> open viewer; tap Shuffle -> new random pick
   view.addEventListener("click", (e) => {
+    const sh = e.target.closest("#shufBtn");
+    if (sh) {
+      const old = lists.s && lists.s[0];
+      const pick = randomPick(old && old.id);
+      const box = $("#shufPick");
+      box.innerHTML = tiles([pick], "s");
+      box.classList.remove("spin"); void box.offsetWidth; box.classList.add("spin");
+      return;
+    }
     const t = e.target.closest(".tile");
     if (!t) return;
-    const base = currentBase ? "#/" + currentBase + "/v/" : "#/v/";
-    location.hash = base + t.dataset.i;
+    location.hash = viewerHash(t.dataset.k, t.dataset.i);
   });
 
   /* ---------------- Viewer ---------------- */
@@ -219,8 +266,7 @@
   function step(d) {
     if (viewerIndex < 0) return;
     const n = (viewerIndex + d + currentList.length) % currentList.length;
-    const base = currentBase ? "#/" + currentBase + "/v/" : "#/v/";
-    history.replaceState(null, "", base + n);
+    history.replaceState(null, "", viewerHash(viewerKey, n));
     openViewer(n);
   }
   function paintSave(item) {
