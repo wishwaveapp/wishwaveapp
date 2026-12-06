@@ -1,0 +1,24 @@
+WISH WAVE — START HERE
+======================
+
+This folder is your whole app. Follow the step-by-step guide Claude gave you.
+
+What's inside (you only ever touch the first two):
+
+  wishes/                <- YOUR PICTURES. Each folder inside = one category.
+  settings.txt           <- App name, tagline, share message, email.
+
+  publish-workflow.txt   <- Paste this into GitHub once (the guide shows how).
+  app/                   <- The app itself. Don't change.
+  build.js, package.json <- The robot that updates the app. Don't change.
+
+ADDING WISHES (after setup):
+  - New picture  -> put it inside the right category folder on GitHub.
+  - New category -> make a new folder inside "wishes", e.g. "07 Holi".
+                    The number at the front sets the order. It is hidden in the app.
+  - Category cover picture -> name any picture "cover.jpg".
+  - Videos -> .mp4 works best. Keep each file under 25 MB.
+  - Pictures -> .jpg or .png, about 1080 pixels wide is perfect.
+
+About 2 minutes after you upload, the app updates by itself.
+The pictures marked "SAMPLE" are just examples. Delete them when you add your own.

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wish Wave</title>
+  <meta name="description" content="Retro good morning, good night and festival wishes to download and share.">
+  <meta name="theme-color" content="#ff8cc6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fonts/chewy.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top">
+    <a href="#/" class="logo" id="logo" data-text="Wish Wave"><span>Wish Wave</span></a>
+    <i class="spark s1" aria-hidden="true"></i><i class="spark s2" aria-hidden="true"></i><i class="spark s3" aria-hidden="true"></i>
+    <p class="tagline" id="tagline">Rewind. Wish. Repeat.</p>
+    <button class="install" id="installBtn" hidden>⤓ Install</button>
+  </header>
+
+  <nav class="chips" id="chips" aria-label="Categories"></nav>
+
+  <main id="view" class="view" tabindex="-1">
+    <div class="loading"><span></span><span></span><span></span></div>
+  </main>
+
+  <nav class="bottom" aria-label="Main">
+    <a href="#/" data-tab="home"><span class="ico i-home"></span><span>Home</span></a>
+    <a href="#/new" data-tab="new"><span class="ico i-new"></span><span>New</span></a>
+    <a href="#/saved" data-tab="saved"><span class="ico i-saved"></span><span>Saved</span></a>
+  </nav>
+
+  <!-- Full screen viewer -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Wish preview">
+    <div class="viewer-top">
+      <button class="vbtn ghost" id="vClose" aria-label="Close">✕</button>
+      <span class="vcount" id="vCount"></span>
+    </div>
+    <div class="stage" id="stage"></div>
+    <button class="nav-arrow left" id="vPrev" aria-label="Previous">‹</button>
+    <button class="nav-arrow right" id="vNext" aria-label="Next">›</button>
+    <div class="viewer-actions">
+      <button class="vbtn" id="vSave"><span class="ico">♡</span><span>Save</span></button>
+      <button class="vbtn primary" id="vDownload"><span class="ico">⬇</span><span>Download</span></button>
+      <button class="vbtn whatsapp" id="vShare"><span class="ico">➤</span><span>Share</span></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

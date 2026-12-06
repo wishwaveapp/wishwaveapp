@@ -1,0 +1,14 @@
+=== APP SETTINGS ===
+Only change the words AFTER the colon ( : ) on each line. Then save.
+
+App name: Wish Wave
+Tagline: Rewind. Wish. Repeat.
+Website link: https://YOUR-GITHUB-NAME.github.io
+Share message: Sent with love from Wish Wave ✨ Get more wishes here:
+Contact email: your-email@example.com
+
+=== ONLY NEEDED LATER, FOR THE GOOGLE PLAY APP ===
+(PWABuilder and Google Play Console give you these two things. Leave them empty until then.)
+
+Android package name:
+Android fingerprints:

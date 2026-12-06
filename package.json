@@ -1,0 +1,13 @@
+{
+  "name": "wish-wave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retro wishes app. Folders inside /wishes become categories automatically.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "sharp": "^0.34.0"
+  }
+}
